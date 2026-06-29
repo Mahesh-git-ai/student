@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Form</title>
+</head>
+<body>
+
+<h2>Add Student</h2>
+
+<input type="text" id="name" placeholder="Name"><br><br>
+<input type="number" id="age" placeholder="Age"><br><br>
+<input type="text" id="address" placeholder="Address"><br><br>
+
+<button onclick="saveStudent()">Save</button>
+<button onclick="getAllStudents()">Show All Students</button>
+
+<ul id="list"></ul>
+<script>
+    function getAllStudents() {
+
+        fetch("/getAll")
+            .then(res => res.json())
+            .then(data => {
+
+                const list = document.getElementById("list");
+                list.innerHTML = "";
+
+                data.forEach(student => {
+                    const li = document.createElement("li");
+                    li.innerText =
+                        "Roll: " + student.roll +
+                        ", Name: " + student.name +
+                        ", Age: " + student.age +
+                        ", Address: " + student.address;
+
+                    list.appendChild(li);
+                });
+
+            })
+            .catch(err => console.log(err));
+    }
+    function saveStudent() {
+
+        const student = {
+            name: document.getElementById("name").value,
+            age: Number(document.getElementById("age").value),
+            address: document.getElementById("address").value
+        };
+
+        fetch("/add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(student)
+        })
+            .then(res => res.json())
+            .then(data => {
+                alert("Student saved with Roll: " + data.roll);
+            })
+            .catch(err => console.log(err));
+    }
+</script>
+
+</body>
+</html>
